@@ -79,12 +79,14 @@ namespace GodotGameFramework.Resource
 
         public override void OnExitTree()
         {
-            // 关闭时补全所有挂起的资源加载任务，避免 await 调用方永久挂起
-            foreach (TaskCompletionSource<Godot.Resource> tcs in m_LoadingTasks.Values)
+            // 关闭时补全所有挂起的资源加载任务，避免 await 调用方永久挂起。
+            // 先清空再取消，防止取消续体在遍历期间重入/修改字典。
+            var pendingTasks = new List<TaskCompletionSource<Godot.Resource>>(m_LoadingTasks.Values);
+            m_LoadingTasks.Clear();
+            foreach (TaskCompletionSource<Godot.Resource> tcs in pendingTasks)
             {
                 tcs.TrySetCanceled();
             }
-            m_LoadingTasks.Clear();
             base.OnExitTree();
         }
 
@@ -188,46 +190,67 @@ namespace GodotGameFramework.Resource
         /// </summary>
         public Task<Godot.Resource> LoadAssetAsync(string path, int priority, object userData = null)
         {
-            var tcs = new TaskCompletionSource<Godot.Resource>();
             if (string.IsNullOrEmpty(path))
             {
-                tcs.TrySetException(new ArgumentNullException(nameof(path)));
-                return tcs.Task;
+                return Task.FromException<Godot.Resource>(new ArgumentNullException(nameof(path)));
             }
 
             if (!Godot.ResourceLoader.Exists(path))
             {
-                tcs.TrySetException(new InvalidOperationException(
+                return Task.FromException<Godot.Resource>(new InvalidOperationException(
                     Utility.Text.Format("Resource '{0}' does not exist.", path)));
-                return tcs.Task;
             }
 
-            m_ResourceManager.LoadAsset(path, priority, m_LoadAssetCallbacks, userData);
+            // 先登记再发起加载：LoadAsset 可能在当前调用栈内同步触发成功/失败回调，
+            // 若先加载后登记，回调会找不到 TCS，任务永远不完成。
+            var tcs = new TaskCompletionSource<Godot.Resource>();
             if (!m_LoadingTasks.TryAdd(path, tcs))
             {
-                tcs.TrySetException(new InvalidOperationException(
+                // 保持原有语义：同路径并发请求直接报“加载中”，不做合并。
+                return Task.FromException<Godot.Resource>(new InvalidOperationException(
                     Utility.Text.Format("Resource '{0}' is already being loaded.", path)));
             }
+
+            try
+            {
+                m_ResourceManager.LoadAsset(path, priority, m_LoadAssetCallbacks, userData);
+            }
+            catch (Exception ex)
+            {
+                // LoadAsset 抛异常时清理登记，避免后续同路径请求被永久判为“加载中”。
+                if (m_LoadingTasks.TryGetValue(path, out var pending))
+                {
+                    m_LoadingTasks.Remove(path);
+                    pending.TrySetException(ex);
+                }
+            }
+
             return tcs.Task;
         }
 
         private void LoadAssetSuccessCallback(string entityAssetName, object entityAsset, float duration, object userData)
         {
-            if (m_LoadingTasks.TryGetValue(entityAssetName, out var tcs))
+            if (!m_LoadingTasks.TryGetValue(entityAssetName, out var tcs))
             {
-                tcs.TrySetResult((Godot.Resource)entityAsset);
-                m_LoadingTasks.Remove(entityAssetName);
+                return;
             }
+
+            // 先移除再完成：TaskCompletionSource 的续体可能在 TrySetResult 内同步执行，
+            // 若此时仍登记着，等待方重入同路径会被误判为“加载中”。
+            m_LoadingTasks.Remove(entityAssetName);
+            tcs.TrySetResult((Godot.Resource)entityAsset);
         }
 
         private void LoadAssetFailureCallback(string entityAssetName, LoadResourceStatus status, string errorMessage, object userData)
         {
-            if (m_LoadingTasks.TryGetValue(entityAssetName, out var tcs))
+            if (!m_LoadingTasks.TryGetValue(entityAssetName, out var tcs))
             {
-                tcs.TrySetException(new Exception(Utility.Text.Format(
-                    "LoadAssetFailureCallback: {0} {1} {2}", entityAssetName, status, errorMessage)));
-                m_LoadingTasks.Remove(entityAssetName);
+                return;
             }
+
+            m_LoadingTasks.Remove(entityAssetName);
+            tcs.TrySetException(new Exception(Utility.Text.Format(
+                "LoadAssetFailureCallback: {0} {1} {2}", entityAssetName, status, errorMessage)));
         }
 
         private void LoadAssetUpdateCallback(string entityAssetName, float progress, object userData)
