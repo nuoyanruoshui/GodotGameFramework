@@ -25,8 +25,9 @@ namespace GodotGameFramework
     /// - Error → GD.PushError（红色错误）
     /// - Fatal → GD.PushError（红色错误，带 [FATAL] 前缀）
     ///
-    /// 此外，Warning/Error/Fatal 级别日志会持久化到 user://session.log，
-    /// 用于崩溃后排查（即使日志缓冲区丢失也有现场数据）。
+    /// 注意：本类只负责桥接 Godot 日志，不写 user://session.log。
+    /// Godot 原生日志（含 GD.PrintErr、C++ 错误）由 DebuggerComponent.ConsoleWindow
+    /// 开启的 user://logs/godot.log 捕获，崩溃现场以该文件为准。
     /// </summary>
     public class DefaultLogHelper : GameFrameworkLog.ILogHelper
     {

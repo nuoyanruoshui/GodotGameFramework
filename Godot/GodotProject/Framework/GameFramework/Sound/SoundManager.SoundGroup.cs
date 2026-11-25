@@ -1,4 +1,4 @@
-﻿//------------------------------------------------------------
+//------------------------------------------------------------
 // Game Framework
 // Copyright © 2013-2021 Jiang Yin. All rights reserved.
 // Homepage: https://gameframework.cn/
@@ -192,7 +192,6 @@ namespace GameFramework.Sound
                 candidateAgent.SerialId = serialId;
                 candidateAgent.Time = playSoundParams.Time;
                 candidateAgent.MuteInSoundGroup = playSoundParams.MuteInSoundGroup;
-                candidateAgent.Loop = playSoundParams.Loop;
                 candidateAgent.Priority = playSoundParams.Priority;
                 candidateAgent.VolumeInSoundGroup = playSoundParams.VolumeInSoundGroup;
                 candidateAgent.Pitch = playSoundParams.Pitch;

@@ -1,4 +1,4 @@
-﻿//------------------------------------------------------------
+//------------------------------------------------------------
 // Game Framework
 // Copyright © 2013-2021 Jiang Yin. All rights reserved.
 // Homepage: https://gameframework.cn/
@@ -15,7 +15,6 @@ namespace GameFramework.Sound
         private bool m_Referenced;
         private float m_Time;
         private bool m_MuteInSoundGroup;
-        private bool m_Loop;
         private int m_Priority;
         private float m_VolumeInSoundGroup;
         private float m_FadeInSeconds;
@@ -33,7 +32,6 @@ namespace GameFramework.Sound
             m_Referenced = false;
             m_Time = Constant.DefaultTime;
             m_MuteInSoundGroup = Constant.DefaultMute;
-            m_Loop = Constant.DefaultLoop;
             m_Priority = Constant.DefaultPriority;
             m_VolumeInSoundGroup = Constant.DefaultVolume;
             m_FadeInSeconds = Constant.DefaultFadeInSeconds;
@@ -71,21 +69,6 @@ namespace GameFramework.Sound
             set
             {
                 m_MuteInSoundGroup = value;
-            }
-        }
-
-        /// <summary>
-        /// 获取或设置是否循环播放。
-        /// </summary>
-        public bool Loop
-        {
-            get
-            {
-                return m_Loop;
-            }
-            set
-            {
-                m_Loop = value;
             }
         }
 
@@ -235,7 +218,6 @@ namespace GameFramework.Sound
         {
             m_Time = Constant.DefaultTime;
             m_MuteInSoundGroup = Constant.DefaultMute;
-            m_Loop = Constant.DefaultLoop;
             m_Priority = Constant.DefaultPriority;
             m_VolumeInSoundGroup = Constant.DefaultVolume;
             m_FadeInSeconds = Constant.DefaultFadeInSeconds;

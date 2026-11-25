@@ -231,7 +231,8 @@ public static partial class NodeUtility
     /// <summary>获取当前 App 版本号（来自 project.godot 的 config/version）。</summary>
     public static string GetAppVersion()
     {
-        return ProjectSettings.GetSetting("application/config/version").AsString() ?? "1.0.0";
+        string version = ProjectSettings.GetSetting("application/config/version").AsString();
+        return string.IsNullOrWhiteSpace(version) ? "1.0.0" : version.Trim();
     }
 
     /// <summary>获取指定目录所在磁盘的剩余空间，失败返回 -1。</summary>

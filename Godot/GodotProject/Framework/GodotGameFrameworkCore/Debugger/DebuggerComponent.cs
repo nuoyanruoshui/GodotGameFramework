@@ -63,6 +63,7 @@ public sealed partial class DebuggerComponent : GameFrameworkComponent
     private const string SettingWindowX = "Debugger.Window.X";
     private const string SettingWindowY = "Debugger.Window.Y";
     private const string SettingWindowScale = "Debugger.Window.Scale";
+    private const double FullWindowRefreshInterval = 0.1;
 
     /// <summary>
     /// 调试器激活窗口类型。
@@ -90,6 +91,7 @@ public sealed partial class DebuggerComponent : GameFrameworkComponent
     private RichTextLabel m_ContentLabel;
 
     private bool m_ShowFullWindowState;
+    private double m_FullWindowRefreshTimer = FullWindowRefreshInterval;
     private string m_ToolbarSignature;
     private string m_LastContentText;
     private readonly StringBuilder m_ToolbarSignatureBuilder = new StringBuilder(128);
@@ -267,6 +269,14 @@ public sealed partial class DebuggerComponent : GameFrameworkComponent
 
         if (m_ShowFullWindowState)
         {
+            // 全窗口内容每帧重绘 BBCode 开销较大；限频到 10Hz，FPS 计数仍逐帧更新。
+            m_FullWindowRefreshTimer += delta;
+            if (m_FullWindowRefreshTimer < FullWindowRefreshInterval)
+            {
+                return;
+            }
+
+            m_FullWindowRefreshTimer = 0;
             RefreshToolbar();
             RefreshContent();
         }

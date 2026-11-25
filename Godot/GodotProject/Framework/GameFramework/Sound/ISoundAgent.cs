@@ -1,4 +1,4 @@
-﻿//------------------------------------------------------------
+//------------------------------------------------------------
 // Game Framework
 // Copyright © 2013-2021 Jiang Yin. All rights reserved.
 // Homepage: https://gameframework.cn/
@@ -65,15 +65,6 @@ namespace GameFramework.Sound
         /// 获取或设置在声音组内是否静音。
         /// </summary>
         bool MuteInSoundGroup
-        {
-            get;
-            set;
-        }
-
-        /// <summary>
-        /// 获取或设置是否循环播放。
-        /// </summary>
-        bool Loop
         {
             get;
             set;

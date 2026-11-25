@@ -1,4 +1,4 @@
-﻿//------------------------------------------------------------
+//------------------------------------------------------------
 // Game Framework
 // Copyright © 2013-2021 Jiang Yin. All rights reserved.
 // Homepage: https://gameframework.cn/
@@ -14,7 +14,6 @@ namespace GameFramework.Sound
     {
         internal const float DefaultTime = 0f;
         internal const bool DefaultMute = false;
-        internal const bool DefaultLoop = false;
         internal const int DefaultPriority = 0;
         internal const float DefaultVolume = 1f;
         internal const float DefaultFadeInSeconds = 0f;
